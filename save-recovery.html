@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Breadstick Game - Save Recovery</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #CE2B37; }
+        button {
+            background: #009246;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #CE2B37;
+        }
+        .success {
+            color: #009246;
+            font-weight: bold;
+        }
+        .error {
+            color: #CE2B37;
+            font-weight: bold;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            margin: 10px 0;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .info {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥖 Breadstick Game - Save Recovery Tool</h1>
+
+        <div class="info">
+            <strong>Your Last Known State:</strong><br>
+            81.2K breadsticks, 124/sec, 113.7K total<br>
+            Characters: 9 Tung Tung, 5 Tralalelo, 9 Ballerina, 1 Cappucino
+        </div>
+
+        <h2>Option 1: Restore Your Progress</h2>
+        <button onclick="restoreSave()">Restore My Progress</button>
+        <p id="restore-status"></p>
+
+        <h2>Option 2: View Current Save</h2>
+        <button onclick="viewSave()">View Current Save</button>
+        <textarea id="current-save" readonly></textarea>
+
+        <h2>Option 3: Export/Backup Save</h2>
+        <button onclick="exportSave()">Export Current Save</button>
+        <button onclick="downloadBackup()">Download Backup</button>
+
+        <h2>Option 4: Import Save</h2>
+        <textarea id="import-save" placeholder="Paste save data here..."></textarea>
+        <button onclick="importSave()">Import Save</button>
+        <p id="import-status"></p>
+    </div>
+
+    <script>
+        const SAVE_KEY = 'brainrot-game-save';
+
+        const RECOVERY_SAVE = {
+            "breadsticks": 81200,
+            "totalBreadsticks": 113700,
+            "breadstickPerClick": 1,
+            "characters": [
+                {"id": "tung-tung-sahur", "name": "Tung Tung Sahur", "description": "Wakes up early to bake breadsticks", "baseCost": 15, "baseProduction": 0.1, "costMultiplier": 1.15, "emoji": "🌅", "owned": 9},
+                {"id": "tralalelo-tralala", "name": "Tralalelo Tralala", "description": "Singing baker with musical production", "baseCost": 100, "baseProduction": 1, "costMultiplier": 1.15, "emoji": "🎵", "owned": 5},
+                {"id": "ballerina-cappucinna", "name": "Ballerina Cappucinna", "description": "Gracefully twirls dough into perfect breadsticks", "baseCost": 1100, "baseProduction": 8, "costMultiplier": 1.15, "emoji": "🩰", "owned": 9},
+                {"id": "cappucino-assassino", "name": "Cappucino Assassino", "description": "Stealthily fast production in the shadows", "baseCost": 12000, "baseProduction": 47, "costMultiplier": 1.15, "emoji": "🗡️", "owned": 1},
+                {"id": "chipanzini-bananini", "name": "Chipanzini Bananini", "description": "Chaotic monkey energy with unpredictable bonuses", "baseCost": 130000, "baseProduction": 260, "costMultiplier": 1.15, "emoji": "🐵", "owned": 0},
+                {"id": "salamino-penguino", "name": "Salamino Penguino", "description": "Waddles around delivering breadsticks efficiently", "baseCost": 1400000, "baseProduction": 1400, "costMultiplier": 1.15, "emoji": "🐧", "owned": 0},
+                {"id": "bombardiro-crocodilo", "name": "Bombardiro Crocodilo", "description": "Massive production powerhouse", "baseCost": 20000000, "baseProduction": 7800, "costMultiplier": 1.15, "emoji": "🐊", "owned": 0},
+                {"id": "brr-brr-patapim", "name": "Brr Brr Patapim", "description": "Cold precision meets explosive breadstick output", "baseCost": 330000000, "baseProduction": 44000, "costMultiplier": 1.15, "emoji": "❄️", "owned": 0},
+                {"id": "ta-ta-ta-sahur", "name": "Ta Ta Ta Sahur", "description": "Rhythmic production beats all competition", "baseCost": 5100000000, "baseProduction": 260000, "costMultiplier": 1.15, "emoji": "🥁", "owned": 0},
+                {"id": "boneca-ambalabu", "name": "Boneca Ambalabu", "description": "Mystical doll with magical breadstick powers", "baseCost": 75000000000, "baseProduction": 1600000, "costMultiplier": 1.15, "emoji": "🪆", "owned": 0}
+            ],
+            "lastUpdate": Date.now()
+        };
+
+        function restoreSave() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(RECOVERY_SAVE));
+                document.getElementById('restore-status').innerHTML = '<span class="success">✓ Progress restored! Refresh the game page.</span>';
+            } catch (error) {
+                document.getElementById('restore-status').innerHTML = '<span class="error">✗ Failed to restore: ' + error.message + '</span>';
+            }
+        }
+
+        function viewSave() {
+            try {
+                const save = localStorage.getItem(SAVE_KEY);
+                if (save) {
+                    const parsed = JSON.parse(save);
+                    document.getElementById('current-save').value = JSON.stringify(parsed, null, 2);
+                } else {
+                    document.getElementById('current-save').value = 'No save found';
+                }
+            } catch (error) {
+                document.getElementById('current-save').value = 'Error: ' + error.message;
+            }
+        }
+
+        function exportSave() {
+            try {
+                const save = localStorage.getItem(SAVE_KEY);
+                if (save) {
+                    navigator.clipboard.writeText(save);
+                    alert('Save copied to clipboard!');
+                } else {
+                    alert('No save found');
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function downloadBackup() {
+            try {
+                const save = localStorage.getItem(SAVE_KEY) || JSON.stringify(RECOVERY_SAVE);
+                const blob = new Blob([save], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'breadstick-game-backup-' + new Date().toISOString().split('T')[0] + '.json';
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+
+        function importSave() {
+            try {
+                const saveData = document.getElementById('import-save').value;
+                const parsed = JSON.parse(saveData);
+                localStorage.setItem(SAVE_KEY, JSON.stringify(parsed));
+                document.getElementById('import-status').innerHTML = '<span class="success">✓ Save imported! Refresh the game page.</span>';
+            } catch (error) {
+                document.getElementById('import-status').innerHTML = '<span class="error">✗ Invalid save data: ' + error.message + '</span>';
+            }
+        }
+    </script>
+</body>
+</html>
